@@ -236,7 +236,7 @@ tail -f ~/.config/Antigravity/logs/language_server.log
 检查动态库是否有缺失：
 
 ```bash
-ldd "$(nix path-info path:.#)/share/antigravity/antigravity" | grep 'not found'
+ldd "$(nix path-info path:.#)/share/antigravity/antigravity-app" | grep 'not found'
 ```
 
 正常情况不应输出任何 `not found`。
