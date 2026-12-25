@@ -41,6 +41,39 @@
 
 let
   source = builtins.fromJSON (builtins.readFile ./vendor/antigravity-source.json);
+  fontConfig = builtins.toFile "antigravity-fonts.conf" ''
+    <?xml version="1.0"?>
+    <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+    <fontconfig>
+      <include ignore_missing="yes">/etc/fonts/fonts.conf</include>
+
+      <!-- Ignore system-wide bitmap-font preference for Antigravity only. -->
+      <match target="pattern">
+        <test qual="any" name="family" compare="eq">
+          <string>WenQuanYi Bitmap Song</string>
+        </test>
+        <edit name="family" mode="delete"/>
+      </match>
+
+      <match target="pattern">
+        <test qual="any" name="family" compare="eq">
+          <string>sans-serif</string>
+        </test>
+        <edit name="family" mode="prepend_first" binding="strong">
+          <string>Noto Sans CJK SC</string>
+        </edit>
+      </match>
+
+      <match target="pattern">
+        <test qual="any" name="family" compare="eq">
+          <string>system-ui</string>
+        </test>
+        <edit name="family" mode="prepend_first" binding="strong">
+          <string>Noto Sans CJK SC</string>
+        </edit>
+      </match>
+    </fontconfig>
+  '';
 in
 stdenv.mkDerivation {
   pname = "antigravity";
@@ -130,6 +163,7 @@ stdenv.mkDerivation {
   postFixup = ''
     makeShellWrapper $out/share/antigravity/antigravity-app $out/bin/antigravity \
       "''${gappsWrapperArgs[@]}" \
+      --set FONTCONFIG_FILE ${fontConfig} \
       --add-flags "\''${NIXOS_OZONE_WL:+\''${WAYLAND_DISPLAY:+--ozone-platform-hint=auto --enable-features=WaylandWindowDecorations}}"
   '';
 
